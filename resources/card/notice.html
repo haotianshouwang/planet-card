@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>星布谷地 · {{title}}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 430px; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    background-color: #f3eee0;
+    {{if img.paper}}background-image: url({{@img.paper}}); background-repeat: repeat; background-size: 240px auto;{{/if}}
+    color: #5a4b3a;
+    padding: 14px 16px 16px;
+  }
+  /* 内容不足一屏时不要撑出大片空白 */
+  html { background: #f3eee0; }
+  .brand {
+    height: 54px; border-radius: 15px 15px 7px 7px; background: #4c423c;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 17px; box-shadow: 0 3px 8px rgba(76, 66, 60, .2);
+  }
+  .brand .logo { height: 30px; width: auto; display: block; }
+  .brand .ver { font-size: 10px; color: #d8c69a; letter-spacing: .4px; }
+
+  .panel {
+    border-radius: 16px; overflow: hidden;
+    background: #fffaf0; box-shadow: 0 4px 14px rgba(122, 101, 66, .10), inset 0 0 0 1px rgba(214, 193, 152, .35);
+  }
+  .hero { position: relative; margin-top: 13px; padding: 18px 17px 16px; background-image: linear-gradient(135deg, rgba(255,247,214,.96), rgba(228,201,131,.96)); }
+  .hero .stars {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
+    background-image:
+      radial-gradient(2px 2px at 82% 18%, #fff8dc 60%, transparent 61%),
+      radial-gradient(1.6px 1.6px at 70% 34%, #fff6cf 60%, transparent 61%),
+      radial-gradient(1.4px 1.4px at 90% 46%, #fffbe8 60%, transparent 61%);
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .hero .mascot {
+    position: absolute; top: 18px; right: 17px; z-index: 2;
+    width: 52px; height: 52px; border-radius: 12px; object-fit: cover;
+    border: 2px solid #fffdf6; transform: rotate(-4deg);
+    box-shadow: 0 3px 8px rgba(120, 92, 50, .16);
+  }
+  .hero .kicker { font-size: 10px; color: #8b7550; letter-spacing: 1.4px; }
+  .hero .title { margin-top: 7px; font-size: 22px; font-weight: 700; color: #4d4031; letter-spacing: .6px; padding-right: 60px; }
+  .hero .sub { margin-top: 7px; font-size: 11px; color: #7d6849; line-height: 1.6; padding-right: 60px; }
+  .badge {
+    display: inline-block; margin-top: 11px; padding: 4px 11px; border-radius: 10px;
+    font-size: 10px; font-weight: 700; letter-spacing: .4px;
+    background: rgba(122, 160, 106, .18); color: #4f7043;
+  }
+  .badge.warn { background: rgba(201, 138, 62, .2); color: #96631f; }
+  .badge.plain { background: rgba(255, 255, 255, .55); color: #7d6849; }
+
+  .block { margin-top: 13px; padding: 14px 17px 12px; }
+  .section-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #5b4a35; }
+  .section-title .mark { width: 3px; height: 13px; border-radius: 2px; background: #d3a648; flex: none; }
+  .section-note { font-size: 10px; font-weight: 500; color: #a08e71; }
+  .kv { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px dashed rgba(180, 156, 112, .3); }
+  .kv:last-child { border-bottom: none; }
+  .kv .k { width: 82px; flex: none; font-size: 11px; color: #9b8a6d; padding-top: 1px; }
+  .kv .v { flex: 1; min-width: 0; font-size: 12px; color: #4d4031; font-weight: 600; word-break: break-all; line-height: 1.55; }
+  .kv .v.mono { font-family: "Consolas", monospace; font-weight: 500; color: #7d6849; font-size: 11px; }
+  .kv .v.ok { color: #4f7043; }
+  .kv .v.warn { color: #96631f; }
+
+  .lines { margin-top: 2px; }
+  .line { display: flex; gap: 8px; padding: 5px 0; font-size: 11px; color: #8b7550; line-height: 1.6; }
+  .line .dot { margin-top: 6px; width: 4px; height: 4px; border-radius: 50%; background: #d3a648; flex: none; }
+  .line.ok .dot { background: #7fa26a; }
+  .line.warn .dot { background: #cd8f45; }
+  .line.mono { font-family: "Consolas", monospace; font-size: 10px; }
+
+  .foot { margin-top: 13px; text-align: center; font-size: 10px; color: #8d7a5c; line-height: 1.8; }
+  .foot .ver { font-size: 10px; color: #7a684d; letter-spacing: .3px; }
+</style>
+</head>
+<body>
+  <div class="brand">
+    <img class="logo" src="{{@img.logo}}" alt="星布谷地">
+    <span class="ver">{{pluginLabel}}</span>
+  </div>
+
+  <div class="panel hero">
+    <div class="stars"></div>
+    {{if img.stickers[0]}}<img class="mascot" src="{{@img.stickers[0]}}" alt="">{{/if}}
+    <div class="kicker">居谷地 · 见繁星</div>
+    <div class="title">{{title}}</div>
+    {{if subtitle}}<div class="sub">{{subtitle}}</div>{{/if}}
+    {{if badge}}<div class="badge {{badgeTone}}">{{badge}}</div>{{/if}}
+  </div>
+
+  {{each blocks b}}
+  {{if b.rows.length}}
+  <div class="panel block">
+    <div class="section-title"><span class="mark"></span>{{b.title}}{{if b.note}}<span class="section-note">{{b.note}}</span>{{/if}}</div>
+    <div style="margin-top:2px">
+      {{each b.rows r}}
+      <div class="kv"><span class="k">{{r.k}}</span><span class="v {{r.tone}}">{{r.v}}</span></div>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+  {{/each}}
+
+  {{if lines.length}}
+  <div class="panel block">
+    <div class="section-title"><span class="mark"></span>{{linesTitle}}</div>
+    <div class="lines">
+      {{each lines l}}
+      <div class="line {{l.tone}}"><span class="dot"></span><span>{{l.text}}</span></div>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+
+  <div class="foot">
+    <div class="ver">{{versionLine}}</div>
+    <div>{{footNote}}</div>
+  </div>
+</body>
+</html>

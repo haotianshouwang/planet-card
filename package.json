@@ -1,0 +1,19 @@
+{
+  "name": "planet-card",
+  "version": "1.3.0",
+  "description": "Yunzai-Bot 星布谷地星球名片查询插件",
+  "type": "module",
+  "main": "index.js",
+  "private": true,
+  "keywords": [
+    "yunzai",
+    "星布谷地",
+    "Petit Planet",
+    "米游社"
+  ],
+  "author": "昊天兽王",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=18"
+  }
+}

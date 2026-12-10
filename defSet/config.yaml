@@ -1,0 +1,8 @@
+# 星布谷地查询插件默认配置
+# 部署后请修改 config/config.yaml，不要直接改本文件
+
+prefix: '#'                 # 指令前缀（仅用于帮助文本展示）
+queryOthers: true           # 是否允许查询 @ 的其他用户
+maxNeighbors: 10            # 名片最多展示的友邻数量
+cacheSeconds: 180           # 名片数据缓存秒数，0 为不缓存
+useMysAvatar: true          # 接口无头像时，用米游社账号头像（查自己时生效）

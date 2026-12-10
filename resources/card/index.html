@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>星布谷地 · 星球名片</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 430px; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    background-color: #f3eee0;
+    {{if img.paper}}background-image: url({{@img.paper}}); background-repeat: repeat; background-size: 240px auto;{{/if}}
+    color: #5a4b3a;
+    padding: 14px 16px 16px;
+  }
+  .brand {
+    height: 54px; border-radius: 15px 15px 7px 7px; background: #4c423c;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 17px; box-shadow: 0 3px 8px rgba(76, 66, 60, .2);
+  }
+  .brand .logo { height: 30px; width: auto; display: block; }
+  .brand .ver { font-size: 10px; color: #d8c69a; letter-spacing: .4px; }
+  .panel {
+    margin-top: 13px; border-radius: 16px; overflow: hidden;
+    background: #fffaf0; box-shadow: 0 4px 14px rgba(122, 101, 66, .10), inset 0 0 0 1px rgba(214, 193, 152, .35);
+  }
+  .profile {
+    position: relative; padding: 17px 17px 16px;
+    background-image: linear-gradient(135deg, rgba(255,247,214,.96), rgba(228,201,131,.96));
+  }
+  {{if cardArt}}
+  .profile::before {
+    content: ''; position: absolute; inset: 0;
+    background: url({{@cardArt}}) center/cover no-repeat; opacity: .55;
+  }
+  {{/if}}
+  .profile > * { position: relative; z-index: 1; }
+  .stars {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
+    background-image:
+      radial-gradient(2px 2px at 82% 18%, #fff8dc 60%, transparent 61%),
+      radial-gradient(1.6px 1.6px at 70% 34%, #fff6cf 60%, transparent 61%),
+      radial-gradient(1.4px 1.4px at 90% 46%, #fffbe8 60%, transparent 61%),
+      radial-gradient(1.8px 1.8px at 60% 12%, #fff3c2 60%, transparent 61%),
+      radial-gradient(1.2px 1.2px at 76% 58%, #fffdf0 60%, transparent 61%);
+  }
+  .top { display: flex; align-items: center; gap: 13px; padding-right: 74px; }
+  .avatar {
+    width: 64px; height: 64px; border-radius: 50%; flex: none;
+    border: 3px solid rgba(255, 250, 228, .92); background: #e9d9ac;
+    box-shadow: 0 2px 8px rgba(89, 70, 34, .18); object-fit: cover;
+  }
+  /* 没有头像时的「首字徽章」：按星布谷地的暖金配色做成成品，不像掉图 */
+  .avatar-empty {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    font-size: 25px; font-weight: 700; line-height: 1; color: #5a4318;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .55);
+    background: radial-gradient(118% 118% at 32% 22%, #fdf5da 0%, #eed69f 54%, #dcb972 100%);
+    box-shadow: 0 2px 8px rgba(89, 70, 34, .18), inset 0 1px 0 rgba(255, 255, 255, .75);
+  }
+  .avatar-empty::before {
+    content: ''; position: absolute; inset: 4px; border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(255, 252, 236, .55);
+  }
+  .avatar-empty span { position: relative; }
+  .namebox { min-width: 0; flex: 1; }
+  .slogan { font-size: 10px; color: #8b7550; letter-spacing: 1.4px; margin-bottom: 5px; }
+  .nickname { font-size: 21px; font-weight: 700; color: #4d4031; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .uid {
+    display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 9px;
+    background: rgba(255,255,255,.55); color: #7d6849; font-size: 10px; letter-spacing: .6px;
+  }
+  .mascot {
+    position: absolute; top: 22px; right: 17px;
+    width: 54px; height: 54px; border-radius: 12px; object-fit: cover;
+    border: 2px solid #fffdf6; transform: rotate(-4deg);
+    box-shadow: 0 3px 8px rgba(120, 92, 50, .16);
+  }
+  .planet-row {
+    display: flex; align-items: center; gap: 9px; margin-top: 16px; padding: 9px 13px;
+    border-radius: 12px; background: rgba(255, 251, 232, .64);
+  }
+  .galaxy-name { font-size: 12px; color: #6d5c41; font-weight: 600; }
+  .sep { width: 3px; height: 3px; border-radius: 50%; background: #b9a179; opacity: .8; }
+  .land-name { font-size: 16px; font-weight: 700; color: #51432f; }
+  .stats { display: flex; margin-top: 13px; padding: 11px 0 3px; background: rgba(255, 252, 238, .6); border-radius: 12px; }
+  .stat { flex: 1; text-align: center; position: relative; }
+  .stat + .stat::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: rgba(139, 116, 75, .2); }
+  .stat .label { font-size: 11px; color: #7a684d; letter-spacing: .3px; }
+  .stat .value { margin-top: 5px; font-size: 21px; font-weight: 700; color: #4c3f2e; }
+  .stat .unit { font-size: 11px; font-weight: 500; color: #7a684d; margin-left: 2px; }
+
+  .sticker-strip {
+    margin-top: 11px; padding: 8px 17px; border-radius: 11px;
+    display: flex; align-items: center; gap: 9px;
+    background: rgba(255, 252, 238, .8); box-shadow: inset 0 0 0 1px rgba(214, 193, 152, .3);
+  }
+  .sticker-strip .chip {
+    width: 34px; height: 34px; border-radius: 10px; object-fit: cover; flex: none;
+    border: 2px solid #fffdf6; box-shadow: 0 1px 3px rgba(120, 92, 50, .14);
+  }
+  .sticker-strip .text {
+    margin-left: 3px; padding-left: 11px; font-size: 11px; color: #8b7550; letter-spacing: .6px;
+    border-left: 1px solid rgba(139, 116, 75, .16); line-height: 1.5;
+  }
+
+  .section-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #5b4a35; }
+  .section-title .mark { width: 3px; height: 14px; border-radius: 2px; background: #d3a648; flex: none; }
+  .section-note { font-size: 11px; font-weight: 500; color: #a08e71; }
+  .neighbors { margin-top: 13px; padding: 14px 17px 16px; }
+  .neighbor-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 13px; }
+  .neighbor { text-align: center; }
+  .neighbor img {
+    width: 47px; height: 47px; border-radius: 50%; object-fit: cover; margin: 0 auto;
+    background: #e8cf9c; border: 2px solid #fff8e6; box-shadow: 0 2px 5px rgba(100,80,40,.12);
+  }
+  .neighbor .n-name { margin-top: 5px; font-size: 11px; font-weight: 600; color: #5c4c37; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .neighbor .n-favor { margin-top: 1px; font-size: 10px; color: #9b8a6d; }
+  .empty-line { margin-top: 11px; font-size: 11px; color: #a08e71; }
+
+  .codex { margin-top: 13px; padding: 14px 17px 16px; }
+  .codex-body { display: flex; align-items: center; gap: 15px; margin-top: 13px; }
+  .ring {
+    width: 100px; height: 100px; border-radius: 50%; flex: none; position: relative;
+    background: conic-gradient(from -90deg, #d9ac4b 0deg, #c99a3c {{ringDeg}}deg, #ece3cb {{ringDeg}}deg, #ece3cb 360deg);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ring::after { content: ''; position: absolute; inset: 14px; border-radius: 50%; background: #fffaf0; }
+  .ring-text { position: relative; z-index: 1; text-align: center; }
+  .ring-text .pct { font-size: 18px; font-weight: 700; color: #5a4934; }
+  .ring-text .cap { font-size: 10px; color: #9b8a6d; margin-top: 2px; }
+  .codex-rows { flex: 1; min-width: 0; }
+  .codex-row {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 36px; padding: 0 11px; border-radius: 10px; background: #f6f0df; margin-bottom: 7px;
+  }
+  .codex-row .k { font-size: 12px; color: #6b5940; }
+  .codex-row .v { font-size: 13px; color: #b0842d; font-weight: 700; }
+  .codex-row .v em { font-style: normal; color: #8f7c60; font-weight: 500; }
+  .tip { padding-left: 11px; font-size: 10px; color: #a08e71; line-height: 1.5; }
+
+  .categories-panel { margin-top: 13px; padding: 14px 17px 16px; }
+  .cate-head { display: flex; align-items: center; gap: 8px; }
+  .categories { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .category { background: #f8f3e5; border-radius: 12px; padding: 10px 12px 11px; }
+  .category-head { display: flex; align-items: center; gap: 7px; }
+  .tone { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .cname { font-size: 12px; font-weight: 700; color: #5f4e38; }
+  .category-num { margin-top: 7px; font-size: 12px; color: #b0842d; font-weight: 700; }
+  .category-num em { font-style: normal; color: #9b8a6d; font-weight: 500; }
+  .bar { margin-top: 8px; height: 5px; border-radius: 5px; background: #e8dfc8; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 5px; }
+
+  .foot { margin-top: 13px; text-align: center; font-size: 10px; color: #8d7a5c; line-height: 1.8; }
+  .foot .ver { font-size: 10px; color: #7a684d; letter-spacing: .3px; margin-bottom: 2px; }
+  .foot b { color: #6d5c41; font-weight: 600; font-size: 10px; }
+  .foot .src { color: #a08e71; }
+</style>
+</head>
+<body>
+  <div class="brand">
+    <img class="logo" src="{{@img.logo}}" alt="星布谷地">
+    <span class="ver">{{pluginLabel}}</span>
+  </div>
+
+  <div class="panel">
+    <div class="profile">
+      <div class="stars"></div>
+      {{if img.stickers[0]}}
+      <img class="mascot" src="{{@img.stickers[0]}}" alt="">
+      {{/if}}
+      <div class="top">
+        {{if avatar}}
+        <img class="avatar" src="{{@avatar}}" alt="avatar">
+        {{else}}
+        <div class="avatar avatar-empty"><span>{{initial}}</span></div>
+        {{/if}}
+        <div class="namebox">
+          <div class="slogan">居谷地 · 见繁星</div>
+          <div class="nickname">{{nickname}}</div>
+          <div class="uid">UID {{uid}}</div>
+        </div>
+      </div>
+      <div class="planet-row">
+        <span class="galaxy-name">{{galaxyText}}</span>
+        <span class="sep"></span>
+        <span class="land-name">{{landText}}</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="label">已入住</div><div class="value">{{daysText}}<span class="unit">{{daysUnit}}</span></div></div>
+        <div class="stat"><div class="label">露卡树</div><div class="value">{{treeText}}<span class="unit">{{treeUnit}}</span></div></div>
+        <div class="stat"><div class="label">房屋评分</div><div class="value">{{houseScore}}</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sticker-strip">
+    {{if img.stickers[1]}}<img class="chip" src="{{@img.stickers[1]}}" alt="">{{/if}}
+    {{if img.stickers[2]}}<img class="chip" src="{{@img.stickers[2]}}" alt="">{{/if}}
+    {{if img.stickers[3]}}<img class="chip" src="{{@img.stickers[3]}}" alt="">{{/if}}
+    <span class="text">星海漫游 · 种星生活 · 友邻相伴</span>
+  </div>
+
+  <div class="panel neighbors">
+    <div class="section-title"><span class="mark"></span>入住友邻 <span class="section-note">{{if neighborTotal}}共 {{neighborTotal}} 位{{if neighbors.length < neighborTotal}} · 展示前 {{neighbors.length}} 位{{/if}}{{/if}}</span></div>
+    {{if neighbors.length}}
+    <div class="neighbor-grid">
+      {{each neighbors npc}}
+      <div class="neighbor">
+        <img src="{{@npc.icon}}" alt="{{npc.name}}">
+        <div class="n-name">{{npc.name}}</div>
+        <div class="n-favor">好感 Lv.{{npc.favor}}</div>
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="empty-line">还没有友邻入住，去星空街市逛逛吧~</div>
+    {{/if}}
+  </div>
+
+  <div class="panel codex">
+    <div class="section-title"><span class="mark"></span>万象收藏</div>
+    <div class="codex-body">
+      <div class="ring"><div class="ring-text"><div class="pct">{{percentText}}</div><div class="cap">收集度</div></div></div>
+      <div class="codex-rows">
+        <div class="codex-row"><span class="k">已收集</span><span class="v">{{collected}}<em> / {{collectedTotal}}</em></span></div>
+        <div class="codex-row"><span class="k">万象收藏值</span><span class="v">{{codexScore}}</span></div>
+        <div class="tip">*{{tip}}</div>
+      </div>
+    </div>
+  </div>
+
+  {{if categories.length}}
+  <div class="panel categories-panel">
+    <div class="cate-head"><span class="mark"></span><span class="section-title" style="font-size:15px">图鉴进度</span><span class="section-note">六类万象收藏</span></div>
+    <div class="categories">
+      {{each categories cat}}
+      <div class="category">
+        <div class="category-head"><i class="tone" style="background:{{cat.tone}}"></i><span class="cname">{{cat.name}}</span></div>
+        <div class="category-num">{{cat.cur}}<em> / {{cat.total}}</em></div>
+        <div class="bar"><i style="width:{{cat.ratio}}%;background:{{cat.tone}}"></i></div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+
+  <div class="foot">
+    <div class="ver">{{versionLine}}</div>
+    <div>数据同步自米游社 · 仅供参考</div>
+    <b>{{updatedAt}}</b>
+  </div>
+</body>
+</html>
